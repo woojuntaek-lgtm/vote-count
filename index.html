@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f1e7">
+<title>같은 표, 다른 승자</title>
+<!-- meta:v2 -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="정필 수심명">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="같은 표, 다른 승자">
+<meta property="og:description" content="DataSci 8 부록 — 같은 표를 1등 표·결선 투표·점수제·일대일로 세어 승자가 바뀌는 계산기, 콩도르세의 꼬리 물기, 애로의 조건">
+<meta property="og:url" content="https://woojuntaek-lgtm.github.io/vote-count/">
+<meta name="twitter:card" content="summary">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="같은 표, 다른 승자">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f6f1e7'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%232f7d5b' font-family='sans-serif' font-weight='700'%3E%EA%B0%99%3C/text%3E%3C/svg%3E">
+<meta name="description" content="DataSci 8 부록 — 같은 표를 1등 표·결선 투표·점수제·일대일로 세어 승자가 바뀌는 계산기, 콩도르세의 꼬리 물기, 애로의 조건">
+<style>:root{--bg:#f6f1e7;--card:#fffaf0;--card2:#f0e8d8;--fg:#2a2418;--mut:#6f6553;--line:#e0d5bf;--am:#2f7d5b;--ok:#5fcf8f;--bad:#ff7a6a;--sky:#8fc3ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.6}
+[hidden]{display:none!important}
+.wrap{max-width:560px;margin:0 auto;padding:12px 14px 40px}
+h1{font-size:22px;margin:8px 0 2px}.sub{color:var(--mut);font-size:13.5px;margin:0 0 12px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
+.tabs button{background:var(--card);color:var(--mut);border:1px solid var(--line);border-radius:12px;padding:9px 2px;font-size:13px;font-weight:700}
+.tabs button.on{background:var(--am);color:#ffffff;border-color:var(--am)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.card h2{font-size:17px;margin:0 0 6px}.card p{margin:6px 0;font-size:14.5px}
+.mut{color:var(--mut);font-size:13px}
+.btn{display:inline-block;background:var(--am);color:#ffffff;border:0;border-radius:12px;padding:10px 15px;font-size:15px;font-weight:800;margin:4px 4px 4px 0}
+.btn.ghost{background:var(--card2);color:var(--fg);border:1px solid var(--line)}
+.btn:disabled{opacity:.45}
+canvas{width:100%;display:block;border-radius:12px;background:#fffdf7;touch-action:manipulation}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input[type=range]{width:100%;accent-color:var(--am)}
+input[type=number],select{background:var(--card2);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:15px;max-width:100%}
+.res{background:var(--card2);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14.5px}
+.tl{border-left:2px solid var(--am);margin:8px 0 0 6px;padding-left:14px}.tl div{margin:0 0 10px;font-size:14px}.tl b{color:var(--am)}
+label.ck{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border-radius:12px;padding:10px;margin:6px 0;font-size:14.5px}
+label.ck input{width:20px;height:20px;margin-top:3px;accent-color:var(--am);flex:none}
+.opt{display:block;width:100%;text-align:left;background:var(--card2);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0;font-size:14.5px}
+.opt.ok{border-color:var(--ok);background:rgba(95,207,143,.15)}.opt.no{border-color:var(--bad);background:rgba(255,122,106,.12)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+.note{font-size:12.5px;color:var(--mut);border-top:1px dashed var(--line);margin-top:10px;padding-top:8px}
+.big{font-size:26px;font-weight:800}
+.foot{text-align:center;font-size:12px;color:#8a8a8a;margin:18px 0 calc(24px + env(safe-area-inset-bottom))}.foot a{color:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>같은 표, 다른 승자</h1>
+<p class="sub">숫자 뒤에 숨은 세상 8편 부록 · 정필 수심명</p>
+<div class="tabs"><button class="on" data-t="t1">① 표 세기</button><button data-t="t2">② 꼬리 물기</button><button data-t="t3">③ 애로의 조건</button></div>
+<section id="t1"><div class="card"><h2>순서별 인원을 정하세요</h2><p class="mut">초=초코, 딸=딸기, 바=바닐라. 처음 값은 영상의 아홉 명입니다.</p><div id="bal"></div>
+<div class="res" id="vr"></div></div></section><section id="t2" hidden><div class="card"><h2>세 사람, 세 순서</h2><p>A: 초 &gt; 딸 &gt; 바 · B: 딸 &gt; 바 &gt; 초 · C: 바 &gt; 초 &gt; 딸</p><canvas id="cc" width="520" height="260"></canvas>
+<p class="mut">둘씩 붙이면 모두 2:1. 한 사람 한 사람은 분명한 순서가 있는데, 다수결은 가위바위보처럼 돕니다. 콩도르세(1785)가 분석했습니다.</p></div></section><section id="t3" hidden><div class="card"><h2>공정한 투표라면 지켜야 할 것</h2><div class="tl"><div><b>만장일치</b> · 모두가 초코를 딸기보다 좋아하면 결과도 그래야 한다.</div><div><b>무관한 대안의 독립</b> · 초코와 딸기의 순서는 바닐라가 끼어들어도 흔들리면 안 된다.</div><div><b>독재자 없음</b> · 한 사람의 순서가 언제나 결과가 되면 안 된다.</div><div><b>어떤 표든</b> · 어떤 표가 들어와도 결과를 낼 수 있어야 한다.</div></div>
+<p>애로(1950·1951): 후보가 셋 이상이면 이 조건을 <b>모두</b> 만족하는 방식은 없다. 1972년 노벨 경제학상.</p></div><div id="qz"></div></section>
+<p class="note">배움을 돕는 무료 앱입니다. '가상'이라고 표시한 예시와 모의 실험은 원리를 보여 주려고 만든 것이며, 실제 건강·금융 판단은 전문가와 상의하세요.</p>
+<div class="foot">정필 수심명 · <a href="https://blog.naver.com/omyman" target="_blank" rel="noopener">블로그</a> · 성찰과 배움을 돕는 무료 앱</div>
+</div>
+<script>
+(function(){"use strict";
+var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var touched=false;document.addEventListener("pointerdown",function(){touched=true},{once:true});
+function buzz(ms){try{if(touched&&navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
+$$("canvas").forEach(function(cv){cv.dataset.h=(cv.height/cv.width).toFixed(4)});
+function fit(cv){if(typeof cv==="string")cv=$(cv);var r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,w=Math.max(10,r.width);cv.width=Math.round(w*d);cv.height=Math.round(w*cv.dataset.h*d);var c=cv.getContext("2d");c.setTransform(d,0,0,d,0,0);return{c:c,w:w,h:w*cv.dataset.h}}
+function rr(c,x,y,w,h,r){r=Math.min(r,Math.abs(w)/2,Math.abs(h)/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+var CUR="t1",DRAW={};
+$$(".tabs button").forEach(function(b){b.addEventListener("click",function(){$$(".tabs button").forEach(function(x){x.classList.toggle("on",x===b)});$$("section").forEach(function(s){s.hidden=s.id!==b.dataset.t});CUR=b.dataset.t;if(DRAW[CUR])DRAW[CUR]();window.scrollTo(0,0)})});
+window.addEventListener("resize",function(){if(DRAW[CUR])DRAW[CUR]()});
+function quiz(box,items){var el=$(box);items.forEach(function(q,qi){var d=document.createElement("div");d.className="card";d.innerHTML="<p><b>Q"+(qi+1)+". "+q.q+"</b></p>";q.o.forEach(function(o,i){var b=document.createElement("button");b.className="opt";b.textContent=o;b.addEventListener("click",function(){d.querySelectorAll(".opt").forEach(function(x,j){x.disabled=true;if(j===q.a)x.classList.add("ok")});if(i!==q.a)b.classList.add("no");buzz(i===q.a?20:60);var e=document.createElement("p");e.className="mut";e.innerHTML=(i===q.a?"정답! ":"아쉬워요. ")+q.e;d.appendChild(e)});d.appendChild(b)});el.appendChild(d)})}
+
+
+var OR=[["초","바","딸"],["딸","바","초"],["바","딸","초"],["초","딸","바"],["딸","초","바"],["바","초","딸"]],N=[4,3,2,0,0,0],K=["초","딸","바"],NM={"초":"초코","딸":"딸기","바":"바닐라"};
+OR.forEach(function(o,i){var d=document.createElement("div");d.className="row";d.style.margin="4px 0";d.innerHTML="<span style='min-width:120px'>"+o.join(" &gt; ")+"</span><input type='number' min='0' max='99' value='"+N[i]+"' style='width:70px' data-i='"+i+"'> 명";$("#bal").appendChild(d)});
+$$("#bal input").forEach(function(x){x.oninput=function(){N[+x.dataset.i]=Math.max(0,+x.value||0);count()}});
+function win(sc){var m=Math.max.apply(null,K.map(function(k){return sc[k]}));var ws=K.filter(function(k){return sc[k]===m});return ws.length>1?ws.map(function(k){return NM[k]}).join("·")+" 동점":NM[ws[0]]}
+function pair(a,b){var x=0,y=0;OR.forEach(function(o,i){if(o.indexOf(a)<o.indexOf(b))x+=N[i];else y+=N[i]});return[x,y]}
+function count(){var tot=N.reduce(function(a,b){return a+b},0);if(!tot){$("#vr").textContent="인원을 넣어 주세요.";return}
+ var p={"초":0,"딸":0,"바":0},bo={"초":0,"딸":0,"바":0};OR.forEach(function(o,i){p[o[0]]+=N[i];bo[o[0]]+=2*N[i];bo[o[1]]+=N[i]});
+ var r=K.slice().sort(function(a,b){return p[b]-p[a]}),f=pair(r[0],r[1]),run=f[0]>f[1]?NM[r[0]]:f[1]>f[0]?NM[r[1]]:"동점";
+ var cw=null;K.forEach(function(a){if(K.every(function(b){return a===b||pair(a,b)[0]>pair(a,b)[1]}))cw=NM[a]});
+ $("#vr").innerHTML="<table><tr><th>세는 방식</th><th>점수</th><th>승자</th></tr>"+
+ "<tr><td>1등 표만</td><td>"+K.map(function(k){return NM[k]+" "+p[k]}).join(", ")+"</td><td><b>"+win(p)+"</b></td></tr>"+
+ "<tr><td>결선 투표</td><td>"+NM[r[0]]+" "+f[0]+" vs "+NM[r[1]]+" "+f[1]+"</td><td><b>"+run+"</b></td></tr>"+
+ "<tr><td>점수제(2·1·0)</td><td>"+K.map(function(k){return NM[k]+" "+bo[k]}).join(", ")+"</td><td><b>"+win(bo)+"</b></td></tr>"+
+ "<tr><td>일대일 모두 이김</td><td>"+["초딸","딸바","바초"].map(function(s){var q=pair(s[0],s[1]);return NM[s[0]][0]+":"+NM[s[1]][0]+" "+q[0]+"-"+q[1]}).join(", ")+"</td><td><b>"+(cw||"없음(꼬리 물기)")+"</b></td></tr></table>"}
+count();
+function dc(){var F=fit("#cc"),c=F.c,w=F.w,h=F.h;c.clearRect(0,0,w,h);var P=[[w/2,40],[w*.8,h-40],[w*.2,h-40]],L=["초코","딸기","바닐라"],C=["#7a4a2a","#d9637a","#c9b58a"];
+ function ar(a,b){var dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d,s=[a[0]+ux*36,a[1]+uy*36],e=[b[0]-ux*40,b[1]-uy*40];c.strokeStyle="#2f7d5b";c.lineWidth=3;c.beginPath();c.moveTo(s[0],s[1]);c.lineTo(e[0],e[1]);c.stroke();c.beginPath();c.moveTo(e[0],e[1]);c.lineTo(e[0]-ux*12-uy*7,e[1]-uy*12+ux*7);c.lineTo(e[0]-ux*12+uy*7,e[1]-uy*12-ux*7);c.closePath();c.fillStyle="#2f7d5b";c.fill();c.fillStyle="#2a2418";c.font="bold 12px sans-serif";c.textAlign="center";c.fillText("2:1 이김",(s[0]+e[0])/2+uy*14,(s[1]+e[1])/2-ux*14)}
+ ar(P[0],P[1]);ar(P[1],P[2]);ar(P[2],P[0]);P.forEach(function(p,i){c.fillStyle=C[i];c.beginPath();c.arc(p[0],p[1],30,0,7);c.fill();c.fillStyle="#fff";c.font="bold 13px sans-serif";c.textAlign="center";c.fillText(L[i],p[0],p[1]+5)})}
+DRAW.t2=dc;
+quiz("#qz",[{q:"영상의 아홉 명 표에서 점수제(2·1·0)로 세면 누가 이길까요?",o:["초코","딸기","바닐라"],a:2,e:"초코 8, 딸기 8, 바닐라 11. 1등 표만 세면 꼴찌였던 바닐라입니다."},
+{q:"애로의 정리가 말하는 것은?",o:["다수결은 언제나 틀린다","후보가 셋 이상이면 모든 공정 조건을 동시에 만족하는 방식은 없다","투표는 둘이서만 해야 한다"],a:1,e:"그래서 어떤 방식이 무엇을 포기하는지 알고 써야 합니다."}]);
+
+if(DRAW.t1)DRAW.t1();
+})();
+</script>
+</body>
+</html>
